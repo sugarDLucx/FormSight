@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FormSight Tracker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a; /* Slate 900 */
+            --panel-bg: rgba(30, 41, 59, 0.7); /* Slate 800 with opacity for glassmorphism */
+            --accent-color: #38bdf8; /* Light Blue 400 */
+            --accent-hover: #0ea5e9; /* Light Blue 500 */
+            --text-main: #f8fafc; /* Slate 50 */
+            --text-secondary: #94a3b8; /* Slate 400 */
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem;
+            overflow-x: hidden;
+        }
+
+        header {
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        p.subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            width: 100%;
+            max-width: 1200px;
+            justify-content: center;
+        }
+
+        .video-container {
+            flex: 1 1 600px;
+            background: var(--panel-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 1rem;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .video-container img {
+            width: 100%;
+            border-radius: 8px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .dashboard {
+            flex: 1 1 350px;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .glass-panel {
+            background: var(--panel-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s ease;
+        }
+
+        .glass-panel:hover {
+            transform: translateY(-5px);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .stat-box {
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+            border: 1px solid var(--glass-border);
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            margin: 0.5rem 0;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .control-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .control-group:last-child {
+            margin-bottom: 0;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        select {
+            width: 100%;
+            padding: 0.75rem;
+            border-radius: 8px;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid var(--glass-border);
+            color: var(--text-main);
+            font-size: 1rem;
+            outline: none;
+            cursor: pointer;
+            transition: border-color 0.3s ease;
+        }
+
+        select:focus {
+            border-color: var(--accent-color);
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        input[type="range"] {
+            flex: 1;
+            -webkit-appearance: none;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            background: var(--accent-color);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            background: var(--accent-hover);
+        }
+
+        .slider-value {
+            min-width: 45px;
+            text-align: right;
+            font-weight: 600;
+            color: var(--accent-color);
+        }
+
+        /* Micro-animations */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .active-state {
+            animation: pulse 1s infinite;
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>FormSight Tracker</h1>
+        <p class="subtitle">AI-Powered Calisthenics Form Analysis</p>
+    </header>
+
+    <div class="container">
+        <!-- Live Video Feed -->
+        <div class="video-container">
+            <img src="/video_feed" alt="Live Pose Estimation Feed" id="video-stream">
+        </div>
+
+        <!-- Dashboard Panel -->
+        <div class="dashboard">
+            <!-- Stats Panel -->
+            <div class="glass-panel">
+                <div class="control-group">
+                    <label for="exercise-select">Current Exercise</label>
+                    <select id="exercise-select">
+                        <option value="pullup">Pull-ups / Rows</option>
+                        <option value="pushup">Push-ups</option>
+                        <option value="squat">Squats</option>
+                    </select>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-value" id="rep-count">0</div>
+                        <div class="stat-label">Reps</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" id="form-stage" style="font-size: 1.8rem; line-height: 2.5rem;">--</div>
+                        <div class="stat-label">State</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calibration Panel -->
+            <div class="glass-panel">
+                <h3 style="margin-bottom: 1rem; color: var(--accent-color);">Calibration Settings</h3>
+                
+                <div class="control-group">
+                    <label for="up-threshold">Up Threshold (Angle)</label>
+                    <div class="slider-container">
+                        <input type="range" id="up-threshold" min="0" max="180" value="60">
+                        <div class="slider-value" id="up-val">60°</div>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label for="down-threshold">Down Threshold (Angle)</label>
+                    <div class="slider-container">
+                        <input type="range" id="down-threshold" min="0" max="180" value="160">
+                        <div class="slider-value" id="down-val">160°</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const exerciseSelect = document.getElementById('exercise-select');
+        const upThreshold = document.getElementById('up-threshold');
+        const downThreshold = document.getElementById('down-threshold');
+        const upVal = document.getElementById('up-val');
+        const downVal = document.getElementById('down-val');
+        const repCountDisplay = document.getElementById('rep-count');
+        const formStageDisplay = document.getElementById('form-stage');
+
+        // Initial setup for default exercise
+        let currentExercise = 'pullup';
+
+        // Event listener for exercise change
+        exerciseSelect.addEventListener('change', async (e) => {
+            const newExercise = e.target.value;
+            try {
+                const response = await fetch('/set_exercise', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ exercise: newExercise })
+                });
+                if (response.ok) {
+                    currentExercise = newExercise;
+                    // Reset reps immediately on frontend
+                    repCountDisplay.innerText = '0';
+                    formStageDisplay.innerText = '--';
+                    
+                    // Fetch new default thresholds for this exercise
+                    fetchState(true);
+                }
+            } catch (error) {
+                console.error("Error setting exercise:", error);
+            }
+        });
+
+        // Function to update thresholds to backend
+        async function updateThresholds() {
+            try {
+                await fetch('/update_thresholds', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        up_threshold: parseInt(upThreshold.value),
+                        down_threshold: parseInt(downThreshold.value)
+                    })
+                });
+            } catch (error) {
+                console.error("Error updating thresholds:", error);
+            }
+        }
+
+        // Event listeners for sliders
+        upThreshold.addEventListener('input', (e) => {
+            upVal.innerText = e.target.value + '°';
+            updateThresholds();
+        });
+
+        downThreshold.addEventListener('input', (e) => {
+            downVal.innerText = e.target.value + '°';
+            updateThresholds();
+        });
+
+        // Polling function to get state
+        async function fetchState(updateSliders = false) {
+            try {
+                const response = await fetch('/state');
+                const data = await response.json();
+                
+                // Update stats
+                repCountDisplay.innerText = data.rep_count;
+                
+                const stageStr = data.stage ? data.stage.toUpperCase() : '--';
+                formStageDisplay.innerText = stageStr;
+                
+                if (data.stage === 'up' || data.stage === 'down') {
+                    formStageDisplay.classList.add('active-state');
+                } else {
+                    formStageDisplay.classList.remove('active-state');
+                }
+
+                // Update sliders if requested (e.g. on exercise change)
+                if (updateSliders && data.thresholds) {
+                    upThreshold.value = data.thresholds.up;
+                    upVal.innerText = data.thresholds.up + '°';
+                    downThreshold.value = data.thresholds.down;
+                    downVal.innerText = data.thresholds.down + '°';
+                }
+
+            } catch (error) {
+                console.error("Error fetching state:", error);
+            }
+        }
+
+        // Start polling every 500ms
+        setInterval(() => fetchState(false), 500);
+        
+        // Initial fetch to sync sliders with backend state
+        fetchState(true);
+
+    </script>
+</body>
+</html>
