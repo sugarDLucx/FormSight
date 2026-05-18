@@ -58,6 +58,4 @@ FormSight is a Web-Based Calisthenics Form Tracker that utilizes computer vision
 - `form_tracker.py`: Local Python script for testing the form tracking logic independently of the web application.
 - `yolo26n-pose.pt`: The YOLO Nano Pose model weights used for inference.
 
-## License
 
-This project is licensed under the MIT License.
